@@ -18,7 +18,16 @@ function todayMinusDays(days) {
   return d.toISOString().slice(0, 10); // YYYY-MM-DD
 }
 
+// Mientras la plataforma esté limitada a HR (RESTRICT_TO_ADMINS = true en
+// index.html), nadie más puede entrar, así que no tiene sentido mandarles un
+// link que no pueden usar. Ponelo en false cuando se reabra el acceso.
+const PAUSED = true;
+
 exports.handler = async () => {
+  if (PAUSED) {
+    console.log('[slack-feedback-cron] Pausado: la plataforma está limitada a HR.');
+    return { statusCode: 200, body: 'Pausado' };
+  }
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, SLACK_BOT_TOKEN, SUPABASE_SCHEMA } = process.env;
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY || !SLACK_BOT_TOKEN) {
     console.error('[slack-feedback-cron] Faltan env vars: SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY / SLACK_BOT_TOKEN');
